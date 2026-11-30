@@ -1,4 +1,4 @@
-"""Pestaña de Arriendos: registrar, devolver y consultar (activos, historial, disponibles)."""
+
 import tkinter as tk
 from datetime import date, timedelta
 from tkinter import ttk
@@ -19,8 +19,8 @@ class TabArriendos(ttk.Frame):
     def __init__(self, padre, session):
         super().__init__(padre, padding=10)
         self.session = session
-        self._equipos = {}   # texto del combo -> id del equipo
-        self._clientes = {}  # texto del combo -> id del cliente
+        self._equipos = {}   
+        self._clientes = {}  
 
         self.var_equipo = tk.StringVar()
         self.var_cliente = tk.StringVar()
@@ -59,7 +59,7 @@ class TabArriendos(ttk.Frame):
             ("estado", "Estado", 85), ("devuelto", "Devuelto el", 95),
         ]
 
-        # Arriendos activos (con botón de devolución)
+        
         activos = ttk.Frame(self.sub, padding=6)
         self.sub.add(activos, text="Arriendos activos")
         marco, self.tree_activos = crear_tabla(activos, cols_arriendo, alto=8)
@@ -67,13 +67,13 @@ class TabArriendos(ttk.Frame):
         ttk.Button(activos, text="Registrar devolución del arriendo seleccionado",
                    command=self.devolver).pack(anchor="w", pady=(6, 0))
 
-        # Historial completo
+       
         historial = ttk.Frame(self.sub, padding=6)
         self.sub.add(historial, text="Historial de arriendos")
         marco, self.tree_historial = crear_tabla(historial, cols_arriendo, alto=8)
         marco.pack(fill="both", expand=True)
 
-        # Equipos disponibles
+        
         disponibles = ttk.Frame(self.sub, padding=6)
         self.sub.add(disponibles, text="Equipos disponibles")
         marco, self.tree_disponibles = crear_tabla(disponibles, [
@@ -82,7 +82,6 @@ class TabArriendos(ttk.Frame):
         ], alto=8)
         marco.pack(fill="both", expand=True)
 
-    # ---------------------------------------------------------------- acciones
     def registrar(self):
         if not self.var_equipo.get() or not self.var_cliente.get():
             mostrar_info("Elija un equipo y un cliente. (Si no hay opciones, créelos en sus pestañas.)")
@@ -112,7 +111,6 @@ class TabArriendos(ttk.Frame):
                          f"Stock disponible de '{arriendo.equipo.nombre}': {arriendo.equipo.stock_disponible}.")
             self.refrescar()
 
-    # ---------------------------------------------------------------- datos
     @staticmethod
     def _fila(arriendo):
         return (
@@ -122,13 +120,12 @@ class TabArriendos(ttk.Frame):
         )
 
     def refrescar(self):
-        # Fechas por defecto: hoy y mañana (solo si el usuario no escribió otra cosa).
         if not self.var_inicio.get():
             self.var_inicio.set(date.today().isoformat())
         if not self.var_fin.get():
             self.var_fin.set((date.today() + timedelta(days=1)).isoformat())
 
-        # Combos: solo equipos con stock disponible
+        
         disponibles = services.listar_equipos_disponibles(self.session)
         self._equipos = {f"{e.nombre} (disp. {e.stock_disponible})": e.id for e in disponibles}
         self.combo_equipo.configure(values=list(self._equipos))

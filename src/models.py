@@ -17,7 +17,7 @@ class Categoria(Base):
     nombre: Mapped[str] = mapped_column(String(80), unique=True)
     descripcion: Mapped[str | None] = mapped_column(String(255), default="")
 
-    # Una categoría tiene muchos equipos. Sin cascade: no se borra en cascada, se bloquea.
+   
     equipos: Mapped[list["Equipo"]] = relationship(back_populates="categoria")
 
     def __repr__(self):

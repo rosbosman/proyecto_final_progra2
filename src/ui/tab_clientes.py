@@ -1,4 +1,3 @@
-"""Pestaña de Clientes: formulario + botones + tabla (CRUD)."""
 import tkinter as tk
 from tkinter import ttk
 
@@ -40,7 +39,6 @@ class TabClientes(ttk.Frame):
         marco.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._al_seleccionar)
 
-    # ---------------------------------------------------------------- acciones
     def _datos(self):
         return self.var_nombre.get(), self.var_correo.get(), self.var_telefono.get()
 
@@ -86,7 +84,6 @@ class TabClientes(ttk.Frame):
         self.var_correo.set(valores[2])
         self.var_telefono.set(valores[3])
 
-    # ---------------------------------------------------------------- datos
     def refrescar(self):
         vaciar_tabla(self.tree)
         for cliente in services.listar_clientes(self.session):

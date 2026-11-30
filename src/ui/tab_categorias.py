@@ -1,4 +1,3 @@
-"""Pestaña de Categorías: formulario + botones + tabla (CRUD)."""
 import tkinter as tk
 from tkinter import ttk
 
@@ -38,7 +37,7 @@ class TabCategorias(ttk.Frame):
         marco.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._al_seleccionar)
 
-    # ---------------------------------------------------------------- acciones
+    
     def crear(self):
         ok, _ = intentar(services.crear_categoria, self.session,
                          self.var_nombre.get(), self.var_descripcion.get())
@@ -82,7 +81,6 @@ class TabCategorias(ttk.Frame):
         self.var_nombre.set(valores[1])
         self.var_descripcion.set(valores[2])
 
-    # ---------------------------------------------------------------- datos
     def refrescar(self):
         vaciar_tabla(self.tree)
         for categoria in services.listar_categorias(self.session):

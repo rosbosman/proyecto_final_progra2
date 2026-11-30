@@ -22,13 +22,13 @@ _REGEX_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class ErrorDeNegocio(Exception):
-    """Dato inválido o regla de negocio incumplida. El mensaje se muestra al usuario."""
+   
 
 
-#  utilidades
+
 @contextmanager
 def transaccion(session):
-    """Confirma al terminar bien; deshace todo si ocurre cualquier error."""
+    
     try:
         yield
         session.commit()
@@ -143,7 +143,7 @@ def _validar_datos_equipo(nombre, precio_diario, stock_total):
 
 
 def crear_equipo(session, tipo, nombre, categoria_id, precio_diario, stock_total):
-    """Crea un equipo usando el Factory Method según `tipo` (BALON, ACUATICO...)."""
+   
     nombre, precio, stock = _validar_datos_equipo(nombre, precio_diario, stock_total)
     try:
         creador = obtener_creador(tipo)
@@ -157,8 +157,7 @@ def crear_equipo(session, tipo, nombre, categoria_id, precio_diario, stock_total
 
 
 def actualizar_equipo(session, equipo_id, nombre, categoria_id, precio_diario, stock_total):
-    """Edita un equipo. El tipo no se cambia. El stock disponible se ajusta con el total
-    respetando las unidades que están en arriendo."""
+   
     nombre, precio, nuevo_total = _validar_datos_equipo(nombre, precio_diario, stock_total)
     with transaccion(session):
         equipo = _obtener(session, Equipo, equipo_id, "el equipo")
@@ -246,7 +245,7 @@ def eliminar_cliente(session, cliente_id):
 
 #  arriendos
 def registrar_arriendo(session, equipo_id, cliente_id, fecha_inicio, fecha_fin_prevista, cantidad):
-    """Registra un arriendo y descuenta el stock en la MISMA transacción."""
+    
     cantidad = _entero(cantidad, "La cantidad")
     if cantidad <= 0:
         raise ErrorDeNegocio("La cantidad a arrendar debe ser mayor que 0.")
@@ -277,7 +276,7 @@ def registrar_arriendo(session, equipo_id, cliente_id, fecha_inicio, fecha_fin_p
 
 
 def registrar_devolucion(session, arriendo_id):
-    """Devuelve un arriendo ACTIVO: restituye exactamente las unidades prestadas."""
+   
     with transaccion(session):
         arriendo = _obtener(session, Arriendo, arriendo_id, "el arriendo")
         if arriendo.estado != ESTADO_ACTIVO:
@@ -321,7 +320,6 @@ def listar_clientes(session):
 
 
 def listar_arriendos(session, estado=None):
-    """estado=None -> historial completo; ESTADO_ACTIVO / ESTADO_DEVUELTO -> filtrado."""
     consulta = (
         select(Arriendo)
         .options(joinedload(Arriendo.equipo), joinedload(Arriendo.cliente))

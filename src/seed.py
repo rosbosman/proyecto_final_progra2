@@ -1,8 +1,4 @@
-"""Datos de demostración. Solo se cargan si la base está vacía.
 
-Uso:  python main.py --demo      (o:  python -m src.seed)
-Todo pasa por los mismos servicios que usa la interfaz, así se prueban las reglas de negocio.
-"""
 from sqlalchemy import func, select
 
 from src import services
@@ -10,7 +6,7 @@ from src.models import Categoria
 
 
 def poblar_datos_demo(session) -> bool:
-    """Carga datos de ejemplo. Devuelve False si la base ya tenía datos (no toca nada)."""
+    
     if session.scalar(select(func.count(Categoria.id))):
         return False
 
@@ -33,7 +29,7 @@ def poblar_datos_demo(session) -> bool:
     marta = services.crear_cliente(session, "Marta Rojas", "marta.rojas@correo.cl", "+56 9 3333 3333")
     pedro = services.crear_cliente(session, "Pedro Díaz", "pedro.diaz@correo.cl", "+56 9 4444 4444")
 
-    # (equipo, cliente, inicio, fin, cantidad, devuelto?)
+    
     arriendos = [
         (futbol, ana, "2026-11-02", "2026-11-04", 3, True),
         (futbol, luis, "2026-11-05", "2026-11-06", 2, True),

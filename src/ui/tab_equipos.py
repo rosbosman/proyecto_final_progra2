@@ -1,4 +1,3 @@
-"""Pestaña de Equipos: CRUD. Al crear, usa el Factory Method según el tipo elegido."""
 import tkinter as tk
 from tkinter import ttk
 
@@ -13,8 +12,7 @@ class TabEquipos(ttk.Frame):
         super().__init__(padre, padding=10)
         self.session = session
         self.id_seleccionado = None
-        self._categorias = {}  # nombre de categoría -> id
-
+        self._categorias = {}  
         self._tipos = dict((etiqueta, clave) for clave, etiqueta in tipos_disponibles())
         self.var_tipo = tk.StringVar()
         self.var_nombre = tk.StringVar()
@@ -66,7 +64,6 @@ class TabEquipos(ttk.Frame):
         marco.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._al_seleccionar)
 
-    # ---------------------------------------------------------------- acciones
     def crear(self):
         if not self.var_tipo.get():
             mostrar_info("Elija el tipo de equipo.")

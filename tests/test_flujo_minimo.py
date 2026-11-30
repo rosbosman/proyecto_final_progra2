@@ -1,9 +1,4 @@
-"""Pruebas automáticas: los 6 pasos mínimos del enunciado + reglas de negocio.
 
-Ejecutar desde la carpeta del proyecto:
-    python -m unittest discover -s tests -v
-Usan una base en memoria (o un archivo temporal), nunca la base real del proyecto.
-"""
 import sys
 import tempfile
 import unittest
@@ -12,11 +7,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy.exc import IntegrityError  # noqa: E402
+from sqlalchemy.exc import IntegrityError  
 
-from src import services  # noqa: E402
-from src.database import crear_motor, crear_sesion, init_db  # noqa: E402
-from src.models import (  # noqa: E402
+from src import services  
+from src.database import crear_motor, crear_sesion, init_db  
+from src.models import (  
     ESTADO_ACTIVO,
     ESTADO_DEVUELTO,
     Arriendo,
@@ -25,7 +20,7 @@ from src.models import (  # noqa: E402
     EquipoBalon,
     EquipoContacto,
 )
-from src.services import ErrorDeNegocio  # noqa: E402
+from src.services import ErrorDeNegocio  
 
 HOY = "2026-11-10"
 MANANA = "2026-11-11"
@@ -49,32 +44,31 @@ class BaseTest(unittest.TestCase):
 
 
 class TestFlujoMinimo(BaseTest):
-    """Los pasos 1 a 5 de la tabla de pruebas del enunciado."""
+   
 
     def test_pasos_1_a_5(self):
-        # Paso 1: crear categoría y equipo con stock total 5 -> disponible 5
+       
         _, equipo, cliente = self.crear_base(stock=5)
         self.assertEqual(equipo.stock_total, 5)
         self.assertEqual(equipo.stock_disponible, 5)
 
-        # Paso 2: arriendo de 2 unidades -> disponible 3, arriendo ACTIVO
+       
         arriendo = services.registrar_arriendo(self.session, equipo.id, cliente.id, HOY, MANANA, 2)
         self.assertEqual(equipo.stock_disponible, 3)
         self.assertEqual(arriendo.estado, ESTADO_ACTIVO)
 
-        # Paso 3: intentar arrendar 4 más -> rechazado, stock sigue en 3
         with self.assertRaises(ErrorDeNegocio):
             services.registrar_arriendo(self.session, equipo.id, cliente.id, HOY, MANANA, 4)
         self.session.refresh(equipo)
         self.assertEqual(equipo.stock_disponible, 3)
 
-        # Paso 4: devolver el arriendo de 2 -> disponible 5, DEVUELTO
+       
         services.registrar_devolucion(self.session, arriendo.id)
         self.session.refresh(equipo)
         self.assertEqual(equipo.stock_disponible, 5)
         self.assertEqual(arriendo.estado, ESTADO_DEVUELTO)
 
-        # Paso 5: devolver otra vez -> rechazado, stock sigue en 5
+        
         with self.assertRaises(ErrorDeNegocio):
             services.registrar_devolucion(self.session, arriendo.id)
         self.session.refresh(equipo)
@@ -86,7 +80,7 @@ class TestPaso6Persistencia(unittest.TestCase):
         with tempfile.TemporaryDirectory() as carpeta:
             url = f"sqlite:///{Path(carpeta) / 'prueba.db'}"
 
-            # Primera "ejecución" de la app
+           
             motor = crear_motor(url)
             init_db(motor)
             with crear_sesion(motor) as s:
@@ -96,14 +90,14 @@ class TestPaso6Persistencia(unittest.TestCase):
                 services.registrar_arriendo(s, eq.id, cli.id, HOY, MANANA, 2)
             motor.dispose()
 
-            # "Cerrar y reabrir": motor y sesión nuevos sobre el mismo archivo
+            
             motor = crear_motor(url)
-            init_db(motor)  # no debe borrar nada
+            init_db(motor)  
             with crear_sesion(motor) as s:
                 equipos = services.listar_equipos(s)
                 self.assertEqual(len(equipos), 1)
                 self.assertEqual(equipos[0].stock_disponible, 3)
-                self.assertIsInstance(equipos[0], EquipoBalon)  # el tipo también persiste
+                self.assertIsInstance(equipos[0], EquipoBalon)  
                 self.assertEqual(len(services.listar_arriendos(s, ESTADO_ACTIVO)), 1)
                 self.assertEqual(services.arriendos_por_categoria(s), [("Balones", 1)])
                 self.assertEqual(services.equipos_mas_arrendados(s), [("Balón N°5", 1)])
@@ -145,25 +139,25 @@ class TestValidaciones(BaseTest):
     def test_equipo_datos_invalidos(self):
         categoria, _, _ = self.crear_base()
         casos = [
-            ("", 100, 1),  # nombre vacío
-            ("X", 0, 1),  # precio 0
-            ("X", -5, 1),  # precio negativo
-            ("X", "caro", 1),  # precio no numérico
-            ("X", 100, -1),  # stock negativo
-            ("X", 100, "1.5"),  # stock no entero
+            ("", 100, 1),  
+            ("X", 0, 1),  
+            ("X", -5, 1),  
+            ("X", "caro", 1), 
+            ("X", 100, -1), 
+            ("X", 100, "1.5"), 
         ]
         for nombre, precio, stock in casos:
             with self.assertRaises(ErrorDeNegocio, msg=f"{(nombre, precio, stock)}"):
                 services.crear_equipo(self.session, "BALON", nombre, categoria.id, precio, stock)
         with self.assertRaises(ErrorDeNegocio):
-            services.crear_equipo(self.session, "BALON", "X", 999, 100, 1)  # categoría inexistente
+            services.crear_equipo(self.session, "BALON", "X", 999, 100, 1)  
         with self.assertRaises(ErrorDeNegocio):
             services.crear_equipo(self.session, "NO_EXISTE", "X", categoria.id, 100, 1)
 
     def test_unicidad_categoria_y_correo(self):
         categoria, _, cliente = self.crear_base()
         with self.assertRaises(ErrorDeNegocio):
-            services.crear_categoria(self.session, "balones")  # mismo nombre, otra capitalización
+            services.crear_categoria(self.session, "balones") 
         with self.assertRaises(ErrorDeNegocio):
             services.crear_cliente(self.session, "Otra", "ANA@correo.cl")
         with self.assertRaises(ErrorDeNegocio):
@@ -178,24 +172,22 @@ class TestValidaciones(BaseTest):
             services.eliminar_equipo(self.session, equipo.id)
         with self.assertRaises(ErrorDeNegocio):
             services.eliminar_cliente(self.session, cliente.id)
-        # También bloquea cuando el arriendo ya está en el historial
         services.registrar_devolucion(self.session, arriendo.id)
         with self.assertRaises(ErrorDeNegocio):
             services.eliminar_equipo(self.session, equipo.id)
-        # Sin vínculos sí se puede eliminar
         libre = services.crear_cliente(self.session, "Libre", "libre@correo.cl")
         services.eliminar_cliente(self.session, libre.id)
 
     def test_actualizar_equipo_respeta_unidades_en_arriendo(self):
         categoria, equipo, cliente = self.crear_base(stock=5)
         services.registrar_arriendo(self.session, equipo.id, cliente.id, HOY, MANANA, 2)
-        with self.assertRaises(ErrorDeNegocio):  # 1 < 2 unidades prestadas
+        with self.assertRaises(ErrorDeNegocio):  
             services.actualizar_equipo(self.session, equipo.id, "Balón", categoria.id, 2500, 1)
         services.actualizar_equipo(self.session, equipo.id, "Balón", categoria.id, 3000, 10)
         self.assertEqual((equipo.stock_total, equipo.stock_disponible), (10, 8))
 
     def test_restricciones_en_la_base_de_datos(self):
-        """Aunque el servicio falle o se saltee, la BD también protege los datos."""
+        
         categoria, equipo, cliente = self.crear_base()
         malo = Equipo(nombre="Malo", categoria_id=categoria.id, precio_diario=10,
                       stock_total=2, stock_disponible=5)  # disponible > total
@@ -207,7 +199,7 @@ class TestValidaciones(BaseTest):
         huerfano = Arriendo(equipo_id=999, cliente_id=cliente.id, cantidad=1,
                             fecha_inicio=date(2026, 11, 10), fecha_fin_prevista=date(2026, 11, 11))
         self.session.add(huerfano)
-        with self.assertRaises(IntegrityError):  # foreign_keys=ON funcionando
+        with self.assertRaises(IntegrityError):  
             self.session.commit()
         self.session.rollback()
 
@@ -225,13 +217,13 @@ class TestFactoryMethod(BaseTest):
         self.assertEqual(contacto.tipo, "CONTACTO")
         self.assertEqual(contacto.stock_disponible, 3)
 
-        # guardar los ids ANTES de desvincular los objetos de la sesión
+        
         id_acuatico, id_contacto = acuatico.id, contacto.id
-        self.session.expunge_all()  # fuerza a releer desde la BD
+        self.session.expunge_all()  
 
         recargado = self.session.get(Equipo, id_acuatico)
         self.assertIsInstance(recargado, EquipoAcuatico)
-        self.assertIn("chaleco", recargado.recomendacion())  # comportamiento propio del tipo
+        self.assertIn("chaleco", recargado.recomendacion())  
 
         recargado = self.session.get(Equipo, id_contacto)
         self.assertIsInstance(recargado, EquipoContacto)
@@ -242,12 +234,11 @@ class TestGraficos(BaseTest):
     def test_cuenta_operaciones_no_unidades(self):
         categoria, equipo, cliente = self.crear_base(stock=20)
         vacia = services.crear_categoria(self.session, "Sin uso")
-        # 2 arriendos del mismo equipo: 10 + 1 unidades -> debe contar 2 operaciones
         services.registrar_arriendo(self.session, equipo.id, cliente.id, HOY, MANANA, 10)
         services.registrar_arriendo(self.session, equipo.id, cliente.id, HOY, MANANA, 1)
         por_categoria = dict(services.arriendos_por_categoria(self.session))
         self.assertEqual(por_categoria["Balones"], 2)
-        self.assertEqual(por_categoria["Sin uso"], 0)  # categoría sin arriendos aparece con 0
+        self.assertEqual(por_categoria["Sin uso"], 0)  
         self.assertEqual(services.equipos_mas_arrendados(self.session), [("Balón N°5", 2)])
         self.assertIsNotNone(vacia.id)
 

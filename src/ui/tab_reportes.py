@@ -1,8 +1,4 @@
-"""Pestaña de Reportes: dos gráficos Matplotlib incrustados en Tkinter.
 
-Los datos salen de consultas SQL a la base real (ver services.py); los gráficos cuentan
-OPERACIONES de arriendo (filas), no unidades arrendadas.
-"""
 import textwrap
 from tkinter import ttk
 
@@ -20,7 +16,6 @@ def _envolver(texto, ancho=14):
 
 
 def construir_figura_categorias(datos):
-    """Gráfico de barras: cantidad de arriendos por categoría. datos = [(categoría, cantidad)]."""
     figura = Figure(figsize=(5.2, 4.2), dpi=100)
     ejes = figura.add_subplot(111)
     if not datos:
@@ -41,7 +36,6 @@ def construir_figura_categorias(datos):
 
 
 def construir_figura_equipos(datos):
-    """Barras horizontales: equipos con más arriendos. datos = [(equipo, cantidad)] de mayor a menor."""
     figura = Figure(figsize=(5.2, 4.2), dpi=100)
     ejes = figura.add_subplot(111)
     if not datos:
